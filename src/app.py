@@ -39,6 +39,7 @@ from web_ui import CSP, INDEX_HTML
 
 MODEL_PATH = os.environ.get("MODEL_PATH", "src/model_artifacts/final_stack_pipeline.joblib")
 MAX_BATCH = 500
+MAX_COUNT = 10**9  # votes and counters are never negative
 
 state = {}
 metrics = Metrics()
@@ -115,13 +116,13 @@ def guard_predict(request: Request, x_api_key: Optional[str] = Depends(require_k
 class Comment(BaseModel):
     comment: str = Field(..., max_length=20000)
     created_date: Optional[str] = None
-    upvote: int = 0
-    downvote: int = 0
-    if_1: float = 0
-    if_2: float = 0
-    emoticon_1: int = 0
-    emoticon_2: int = 0
-    emoticon_3: int = 0
+    upvote: int = Field(0, ge=0, le=MAX_COUNT)
+    downvote: int = Field(0, ge=0, le=MAX_COUNT)
+    if_1: float = Field(0, ge=0, le=MAX_COUNT)
+    if_2: float = Field(0, ge=0, le=MAX_COUNT)
+    emoticon_1: int = Field(0, ge=0, le=MAX_COUNT)
+    emoticon_2: int = Field(0, ge=0, le=MAX_COUNT)
+    emoticon_3: int = Field(0, ge=0, le=MAX_COUNT)
     disability: bool = False
     race: Optional[str] = None
     religion: Optional[str] = None

@@ -1,2 +1,2 @@
 pytest>=7
-httpx>=0.24
+httpx==0.27.2  # 0.28 removed an argument the test client in fastapi 0.110 still passes

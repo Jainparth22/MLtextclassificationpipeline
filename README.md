@@ -138,7 +138,7 @@ Deployment options (Hugging Face Spaces, Azure Container Apps), artifact storage
 
 ## 8. Engineering
 
-* 23 `pytest` tests covering the feature pipeline, API, auth, rate limiting, metrics and log privacy (`tests/`), run by GitHub Actions on every push.
+* 30 `pytest` tests covering the feature pipeline, API, auth, rate limiting, metrics and log privacy (`tests/`), run by GitHub Actions on every push.
 * Pinned requirements; the artifact's metadata records exact library versions (pickles are version-bound).
 * Reproducible split (`random_state=42`) shared by the sklearn and DistilBERT evaluations.
 

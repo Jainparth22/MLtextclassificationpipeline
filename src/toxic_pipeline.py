@@ -97,7 +97,9 @@ def _structured(df: pd.DataFrame) -> pd.DataFrame:
             df[col] = default
     df["comment"] = df["comment"].fillna("").astype(str)
 
-    dt = pd.to_datetime(df["created_date"], errors="coerce")
+    # The training data is all UTC. utc=True converts other offsets to match it (and without it
+    # a batch with two offsets has no datetime type); format="mixed" parses each value on its own.
+    dt = pd.to_datetime(df["created_date"], errors="coerce", utc=True, format="mixed")
     df["hour"] = dt.dt.hour.fillna(0)
     df["day_of_week"] = dt.dt.dayofweek.fillna(0)
     df["month"] = dt.dt.month.fillna(0)
