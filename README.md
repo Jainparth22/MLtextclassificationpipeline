@@ -176,7 +176,7 @@ Deployment options (Hugging Face Spaces, Azure Container Apps), artifact storage
 notebooks/   Kaggle notebooks (original training evidence) + Colab notebooks (final evaluation, DistilBERT)
 src/         pipeline (toxic_pipeline.py), evaluation (evaluate.py), export, API (app.py), original milestone scripts
 tests/       pytest suite              .github/workflows/ci.yml   CI
-docs/        decision log, interview guide, deployment, scalability, per-milestone write-ups, retrospective
+docs/        decision log, deployment, scalability, per-milestone write-ups, retrospective
 results/     experiment summary, submissions, metrics/ (leak-free results)
 MODEL_CARD.md   Dockerfile   requirements*.txt   LICENSE
 ```
