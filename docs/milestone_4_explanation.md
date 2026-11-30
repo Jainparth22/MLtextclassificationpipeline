@@ -1,4 +1,4 @@
-# Milestone 4 — Explanation & Viva Preparation
+# Milestone 4 — Explanation
 
 > This document explains every design decision in the Milestone 4 notebook.
 
@@ -155,32 +155,3 @@ final = np.mean(predictions, axis=0).argmax(axis=1)
 | **Total** | | **~7-8 hours** |
 
 Within Kaggle's 12-hour limit.
-
----
-
-## Viva Q&A
-
-### Q: Why is stacking better than voting?
-**A:** Voting gives equal weight to all models (or manually set weights). Stacking LEARNS the optimal combination — it trains a meta-learner on out-of-fold predictions. If Model A is great on Label 0 but bad on Label 3, and Model B is the opposite, stacking can learn to trust A for Label 0 and B for Label 3.
-
-### Q: Why not use more base models in the stack?
-**A:** Diminishing returns + runtime. Each additional model adds training time but less marginal diversity. The 4 models we chose represent fundamentally different optimization algorithms (SVM, quasi-Newton, online SGD, aggressive online). Adding another linear model wouldn't add much diversity.
-
-### Q: How do custom class weights mathematically affect the loss?
-**A:** In LinearSVC, the loss function becomes:
-```
-L = C × Σ w_class(i) × max(0, 1 - y_i × f(x_i)) + ½ ‖w‖²
-```
-Higher w_class means misclassifying that class is more expensive → the model dedicates more capacity to getting minority classes right, at the cost of majority class accuracy.
-
-### Q: Why is pseudo-labeling risky?
-**A:** It's a form of **confirmation bias**. The model predicts test labels → you train on those predictions → the model becomes more confident in its original predictions. If the model was systematically wrong (e.g., confusing Label 1 with Label 0), pseudo-labeling reinforces the error. The 95% threshold mitigates this by only using the most confident predictions.
-
-### Q: Why use decision_function for seed averaging instead of predict?
-**A:** `predict()` returns hard labels (0/1/2/3) — averaging labels is meaningless (what's the average of 0 and 3?). `decision_function()` returns continuous scores for each class — averaging these is meaningful and preserves the model's confidence information.
-
-### Q: How does `passthrough=False` in stacking work?
-**A:** With `passthrough=False`, the meta-learner only sees the base models' probability predictions (4 models × 4 classes = 16 features). With `passthrough=True`, it also sees the original features (80k+). We use False because: (1) the meta-learner would overfit to 80k features, (2) runtime increases dramatically, and (3) the base models already capture the feature information.
-
-### Q: What's the total improvement from M1 to M4?
-**A:** M1 (0.780) → M4 (target 0.87+) = **+0.09 Macro F1** (+11.5% relative). The improvements came from: better features (+0.03), better model family (+0.02), custom weights (+0.01), ensembling (+0.005), pseudo-labeling (+0.01), and cumulative optimizations.

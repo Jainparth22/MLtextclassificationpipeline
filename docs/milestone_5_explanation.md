@@ -1,4 +1,4 @@
-# Milestone 5 — Final Explanation & Viva Preparation
+# Milestone 5 — Final Explanation
 
 > **Erratum:** this document describes the *course* M5 notebook (seed-averaged LinearSVC, ~0.826). The model submitted to Kaggle in the V1–V7 push was the **V5 stacking ensemble** (0.826); seed averaging was tested in V7 and did not help (-0.0006). Also, the 54 structured features mentioned here were reduced to 19 in V5. See `docs/project_retrospective.md`.
 
@@ -105,43 +105,3 @@ Stacking doesn't help because:
 | §7 Seed averaging + submissions | ~45 min |
 | §8-9 Analysis/charts | ~2 min |
 | **Total** | **~3-4 hours** |
-
----
-
-## Viva Q&A
-
-### Q: Why is Macro F1 the right metric, not accuracy?
-**A:** With 20.9:1 imbalance, a model predicting all Label 0 gets 57.7% accuracy.
-Macro F1 weights all classes equally — forcing the model to perform well even on
-the 2.76% minority class (Label 3).
-
-### Q: What's the mathematical difference between LinearSVC and LogReg?
-**A:** Both find a linear hyperplane w·x + b = 0.
-- LinearSVC minimizes **hinge loss**: max(0, 1 - y·f(x)) — margin-based, no probabilities
-- LogReg minimizes **log loss**: log(1 + exp(-y·f(x))) — probabilistic, smoother
-LinearSVC's hinge loss is more "decisive" — it gives up on outliers beyond the margin.
-
-### Q: Why did SVD hurt LinearSVC?
-**A:** SVD projects 60k sparse features → k dense dimensions by maximizing variance.
-But **variance ≠ discrimination**. The TF-IDF features that distinguish Label 1 from
-Label 0 might have low variance (rare words) but high discriminative power.
-SVD kills these rare features → F1 drops significantly.
-
-### Q: How does seed averaging work?
-**A:** LinearSVC uses coordinate descent with random initialization. Different seeds →
-different optimization paths → slightly different decision boundaries. By averaging
-the decision_function (continuous values), we get a smoother, more robust boundary.
-It's like bagging but without resampling — just different random starts.
-
-### Q: Why didn't stacking help?
-**A:** Stacking needs **diverse** base models. Our 4 models (SVM, LR, SGD, PA) are all
-linear — they make similar mistakes. The meta-learner can't learn much from highly
-correlated predictions. Stacking shines when mixing very different model families
-(e.g., SVM + RandomForest + Neural Net).
-
-### Q: What would you need to hit 0.87+ F1?
-**A:** Based on leaderboard analysis, 0.87+ likely requires:
-1. **Transformer models** (BERT/DistilBERT) that understand context
-2. **Word embeddings** (Word2Vec/FastText) instead of TF-IDF
-3. TF-IDF treats "not good" ≈ "good" — it lacks semantic understanding
-4. Our ~0.826 is the **ceiling for TF-IDF + sklearn linear models**

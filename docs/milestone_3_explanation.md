@@ -1,9 +1,8 @@
-# Milestone 3 — Cell-by-Cell Explanation & Viva Preparation
+# Milestone 3 — Cell-by-Cell Explanation
 
 > **Erratum:** passages mentioning `RobustScaler` reflect an earlier plan. The code uses `log1p` + `StandardScaler`. The submitted M5/V5 model uses 19 structured features (not 54) and 60,019 total dimensions.
 
 > This document explains **every design decision** in the Milestone 3 notebook.
-> Use it to defend your methodology during the viva examination.
 
 ---
 
@@ -20,7 +19,6 @@
 10. [Cross-Validation Strategy](#10-cross-validation-strategy)
 11. [Final Submission Pipeline](#11-final-submission-pipeline)
 12. [M2 Output Insights That Shaped M3](#12-m2-output-insights-that-shaped-m3)
-13. [Viva Q&A — Likely Questions](#13-viva-qa--likely-questions)
 
 ---
 
@@ -463,49 +461,3 @@ Comparing prediction distribution to training distribution catches errors:
 5. **Config D consistently best** — char n-grams (+0.003-0.008 F1) and trigrams (+0.002-0.005 F1) both contributed. Total Config A→D improvement: ~0.01 F1.
 
 6. **Runtime bottleneck** — Total M2 runtime was ~14+ hours, primarily due to LogReg (800s/fit) and GridSearchCV. M3 uses SVD reduction to make all models practical.
-
----
-
-## 13. Viva Q&A — Likely Questions
-
-### Q: Why TruncatedSVD instead of PCA?
-**A:** PCA requires centering the data (subtracting the mean), which converts our sparse matrix to dense. A dense 198k × 35k float64 matrix needs ~52 GB RAM — impossible. TruncatedSVD works directly on sparse matrices. Mathematically, it's equivalent to PCA without centering.
-
-### Q: What is Latent Semantic Analysis (LSA)?
-**A:** LSA = TruncatedSVD applied to TF-IDF. It discovers latent topics — words that co-occur in similar documents map to the same SVD component. For example, "football", "goal", "team" might all load heavily on the same component, representing a "sports" topic.
-
-### Q: Why not use PCA on the SVD output?
-**A:** After SVD, the output is already dense and low-dimensional. PCA would just re-rotate the axes — no significant benefit. We use L2 normalisation instead.
-
-### Q: How does ComplementNB handle class imbalance?
-**A:** Standard MultinomialNB estimates P(word|class) → with only 5,469 Label 3 samples, these estimates are noisy. ComplementNB instead estimates P(word|NOT class) using the much larger complement set (192,531 samples) → much more stable. It then predicts the class whose complement model assigns the lowest probability.
-
-### Q: Why doesn't KNN work well for text?
-**A:** The "curse of dimensionality" — in 35k-dimensional space, all points are approximately equidistant. The ratio (max_distance - min_distance)/min_distance → 0 as dimensions grow. KNN's assumption that "nearby points have similar labels" breaks down. SVD reduction helps by projecting to a lower-dimensional space where distances are meaningful.
-
-### Q: Why subsample for RBF kernel SVM?
-**A:** RBF SVM needs to compute the kernel matrix K where K[i,j] = exp(-γ‖xᵢ-xⱼ‖²). This is n² entries. With n=158k: 25 billion entries × 8 bytes = 200 GB. Impossible. With n=30k: 900 million entries = ~7 GB. Feasible.
-
-### Q: What's the difference between feature selection and dimensionality reduction?
-**A:** Feature selection is a **filter** — keeps original features, removes unimportant ones. You can still interpret the remaining features ("word 'hate' is important"). Dimensionality reduction is a **transformation** — creates new features by combining existing ones. SVD components are abstract and not directly interpretable.
-
-### Q: Why do you use class_weight='balanced' everywhere?
-**A:** Our data has a 20.9:1 imbalance ratio (Label 0: 57.66% vs Label 3: 2.76%). Without balancing, models optimise for accuracy by predicting the majority class. With Macro F1 as our metric, all classes count equally — class_weight='balanced' penalises minority class errors more heavily, forcing the model to learn all classes.
-
-### Q: What happens to performance when you reduce 60k features via SVD?
-**A:** In M3, SVD(200) captured only 15.8% variance. For KNN, this was the only option (KNN needs dense input). But for LinearSVC, using full sparse features (0.825) is far better than SVD-reduced features. The high-dimensional sparse space is exactly where linear models excel — SVD discards discriminative features.
-
-### Q: Why did Chi² at K=50k slightly beat using all features?
-**A:** With 60k features, ~10k may be pure noise (very rare terms appearing in very few documents). Chi² removes these noisy features. But the difference is only 0.001 F1 — not worth the added pipeline complexity.
-
-### Q: Why is LinearSVC faster than LogReg on the same features?
-**A:** LinearSVC uses `liblinear` (coordinate descent optimiser) while LogReg with `lbfgs` uses limited-memory BFGS (quasi-Newton method). For sparse, high-dimensional problems, coordinate descent updates one feature at a time and skips zeros — very efficient. LBFGS maintains an approximation of the Hessian matrix — more memory-intensive and slower per iteration.
-
-### Q: Why use `max_iter=1500` for LogReg?
-**A:** M2's full run showed convergence warnings at `max_iter=1000` — the LBFGS optimizer hadn't converged. This means the model hadn't found the optimal weights, resulting in suboptimal predictions. `max_iter=1500` gives the optimizer enough iterations to converge on our 35k-feature dataset.
-
-### Q: How do you prevent data leakage in the final submission?
-**A:** The final submission pipeline **refits** all transformers (TF-IDF, SVD, scalers) on the full training data before transforming the test set. No information from the test set ever leaks into the training process. The sequence is:
-1. `tfidf_word.fit_transform(all_train)` → `tfidf_word.transform(test)`
-2. `scaler.fit_transform(all_train_struct)` → `scaler.transform(test_struct)`
-3. `model.fit(all_train_features, all_labels)` → `model.predict(test_features)`

@@ -1,6 +1,6 @@
 # Milestone 1 — Complete Explanation & Decision Rationale
 
-> **Purpose:** This document explains every cell, function, and design decision in `milestone_1_eda_preprocessing.py` so you can confidently defend each choice in front of an examiner. Read this alongside the notebook.
+> **Purpose:** This document explains every cell, function, and design decision in `milestone_1_eda_preprocessing.py` and why it was chosen. Read this alongside the notebook.
 
 ---
 
@@ -135,9 +135,6 @@ Yellow cells = missing. This reveals **patterns**:
 - Are the same rows missing across multiple columns? (systematic — MAR/MNAR)
 - Random scattered yellow? (likely MCAR)
 
-**Examiner Q: "Why does the mechanism matter?"**
-→ MCAR: safe to drop or simple impute. MAR: need model-based imputation. MNAR: dangerous — the missingness itself carries information.
-
 ---
 
 ## Cell 8 – Duplicate Detection
@@ -200,9 +197,6 @@ For each continuous feature we plot three views:
 ### Skewness & Kurtosis table
 - **Skewness > 1** → strongly right-skewed → consider log transform
 - **Kurtosis > 3** → heavy tails → lots of outliers → RobustScaler preferred
-
-**Examiner Q: "Why not just look at histograms?"**
-→ Histograms are subjective (bin width changes perception). Skewness gives a single number; Q-Q plots are a more rigorous visual test.
 
 ---
 
@@ -431,9 +425,6 @@ Standard ML practice. 80% gives enough training data; 20% gives a statistically 
 ### `stratify=y` — Critical decision
 Without stratification, random chance might give our validation set a completely different label distribution than training. With stratification, each split mirrors the original proportions.
 
-**Examiner Q: "What if you didn't stratify?"**
-→ If minority class makes up 5% of data, a random 20% split might not include enough minority samples in validation. Macro F1 would be unreliable.
-
 ### `random_state=42`
 Ensures reproducibility. Anyone running the same code gets the same split.
 
@@ -591,31 +582,6 @@ Sanity check: if the model predicts 99% class 0 for test → something is wrong.
 | `+1` in denominators | `epsilon=1e-9` | Cleaner semantically for count data |
 | 15k TF-IDF features | 5k, 30k, 50k | 15k captures most vocabulary without excessive dimensionality |
 | Split before TF-IDF fitting | Fit on all data first | Prevents test information leaking into IDF weights |
-
----
-
-## Potential Examiner Questions & Suggested Answers
-
-**Q: Why did you use `sublinear_tf=True` in TF-IDF?**
-> Standard TF uses raw counts. But if a word appears 100 times vs 10 times, it's not 10x more important — there are diminishing returns. `sublinear_tf` applies `log(1 + tf)`, which compresses high frequencies. This is mathematically equivalent to saying we believe importance grows logarithmically with frequency.
-
-**Q: Why Kruskal-Wallis and not a t-test or ANOVA?**
-> Our numeric features are clearly non-normal (high skewness, heavy tails from the Q-Q plots). ANOVA assumes normality and equal variances. Kruskal-Wallis is non-parametric — it ranks the data and tests whether rank distributions differ across groups. It makes no distributional assumptions.
-
-**Q: What's the curse of dimensionality and how does it affect your TF-IDF features?**
-> With 15,000 TF-IDF features and, say, 100,000 training samples, we're in a moderately high-dimensional space. The curse says that as dimensions grow, all points become approximately equidistant. This particularly hurts KNN and kernel SVM. Logistic Regression handles it better because L2 regularisation shrinks coefficients — it effectively ignores uninformative features.
-
-**Q: Why did you choose Macro F1 and not accuracy?**
-> Macro F1 treats all classes equally. If the competition used accuracy, a model that always predicted the majority class would score high despite being useless. Macro F1 penalises poor performance on ANY class, which aligns with the goal of correctly categorising ALL types of comments.
-
-**Q: Explain the `drop='first'` in OneHotEncoder — why isn't it used here?**
-> We didn't use OneHotEncoder because our categorical features are mostly binary (0/1 indicators) or high-cardinality (post_id, which we frequency-encoded). `drop='first'` removes one dummy column to avoid multicollinearity in linear models. We mentioned it for completeness — it becomes relevant in later milestones if we introduce ordinal features.
-
-**Q: Why not do PCA at this stage?**
-> PCA is a dimensionality reduction technique — useful if we have too many features. With TF-IDF + 25 structured features, the Logistic Regression with L2 regularisation handles the dimensionality fine. PCA destroys feature interpretability (PC1 is a mix of all features), and for a baseline we want to understand WHICH features matter. PCA comes in Milestone 3.
-
-**Q: How would you handle the data differently if the imbalance ratio was 50:1?**
-> With extreme imbalance I'd consider: (1) SMOTE (synthetic oversampling of minority class), (2) class_weight='balanced' in the model, (3) threshold tuning on predicted probabilities, (4) stratified sampling with more folds. For this dataset, stratification alone is sufficient.
 
 ---
 

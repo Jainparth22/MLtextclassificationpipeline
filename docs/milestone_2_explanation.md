@@ -1,9 +1,8 @@
-# Milestone 2 — Cell-by-Cell Explanation & Viva Preparation
+# Milestone 2 — Cell-by-Cell Explanation
 
 > **Erratum:** this document describes `RobustScaler` for the structured features. The code and notebooks (M2 onward) actually use `log1p` + `StandardScaler`; RobustScaler was considered but never used. Treat the RobustScaler passages as design rationale, not what was run.
 
 > This document explains **every design decision** in the Milestone 2 notebook.
-> Use it to defend your methodology during the viva examination.
 
 ---
 
@@ -20,7 +19,6 @@
 10. [SMOTE — Class Imbalance Handling](#10-smote--class-imbalance-handling)
 11. [Hyperparameter Tuning](#11-hyperparameter-tuning)
 12. [Data Leakage Prevention](#12-data-leakage-prevention)
-13. [Viva Q&A — Likely Questions](#13-viva-qa--likely-questions)
 
 ---
 
@@ -329,59 +327,3 @@ Data leakage occurs when information from the test/validation set "leaks" into t
 ### The golden rule:
 
 > **Any transformation that "learns" from data (fit/fit_transform) must ONLY see training data.** Test/validation data is ONLY transformed, never fitted.
-
----
-
-## 13. Viva Q&A — Likely Questions
-
-### Q: "Why did you use RobustScaler instead of StandardScaler?"
-
-**A:** "Our EDA in Milestone 1 revealed that `if_1` and `if_2` have extreme outliers — `if_1` has a mean of 1.9 but max of 1,860, and its standard deviation is 13 times its mean. StandardScaler uses mean and standard deviation, which are heavily distorted by outliers. RobustScaler uses the median and interquartile range — statistics that are inherently robust to outliers. This means 95% of the data gets properly scaled, while outliers are naturally compressed rather than dominating the feature space. For linear models like Logistic Regression, proper scaling is essential because the coefficients are directly proportional to feature magnitudes."
-
-### Q: "Why test 4 different TF-IDF configurations?"
-
-**A:** "Text is our primary predictive signal, and TF-IDF settings directly control what information the model sees. We tested four configurations:
-1. **Baseline (15k words)** — establishes the M1 reference point.
-2. **Larger vocabulary (25k + trigrams)** — captures longer phrases like 'climate change denier'.
-3. **Word + character n-grams** — character-level captures sub-word patterns: censored profanity, misspellings (we saw 'fascsim' in our EDA), and morphological patterns.
-4. **Full combination** — tests whether more features help or cause overfitting.
-
-By comparing Macro F1 across all four, we can quantify the marginal value of each TF-IDF enhancement."
-
-### Q: "Explain the difference between SGD with log_loss and hinge loss."
-
-**A:** "Both are linear classifiers, but they optimise different objectives:
-- **log_loss (Logistic Regression)** minimises cross-entropy — it tries to make the predicted probability of the correct class as high as possible. It always outputs well-calibrated probabilities.
-- **hinge loss (Linear SVM)** maximises the margin between classes — it doesn't care about probability, only that the correct class score is at least 1 unit higher than any other class. This creates sparser solutions where only 'support vectors' near the decision boundary matter.
-
-In practice, log_loss is smoother and easier to optimise, while hinge can give better generalisation for well-separated classes. We test both because our classes may have different separability in the TF-IDF feature space."
-
-### Q: "Why is SMOTE applied AFTER the train-val split?"
-
-**A:** "If we applied SMOTE before splitting, synthetic samples created from validation data would end up in the training set. The model would then be indirectly trained on validation data — this is data leakage. SMOTE must only see training examples, so synthetic samples are purely derived from the training distribution. The validation set remains untouched and representative of the true test distribution."
-
-### Q: "What is Elastic Net and why did you try it?"
-
-**A:** "Elastic Net combines L1 (Lasso) and L2 (Ridge) regularisation:
-
-`L_elasticnet = α × [l1_ratio × ||w||₁ + (1-l1_ratio) × 0.5 × ||w||₂²]`
-
-L1 drives unimportant feature weights to exactly zero — this is automatic feature selection. With 15,000+ TF-IDF features, many are noise. L1 zeros them out. But L1 alone struggles with correlated features (picks one arbitrarily). L2 handles correlated features gracefully by distributing weight among them. Elastic Net gets the best of both: feature selection from L1, stability from L2.
-
-The `l1_ratio` parameter controls the balance: 0.0 = pure L2, 1.0 = pure L1. We swept values [0.1, 0.3, 0.5, 0.7, 0.9] to find the optimal mix."
-
-### Q: "How does class_weight='balanced' help with Macro F1?"
-
-**A:** "Macro F1 computes F1 for each class independently, then averages — giving equal importance to every class regardless of size. A model that gets 0.95 F1 on the majority class (60% of data) but 0.2 F1 on a minority class (10%) would have a poor Macro F1.
-
-`class_weight='balanced'` adjusts the loss function so that misclassifying a minority sample costs more than misclassifying a majority sample. Specifically, the weight for class k is `n_samples / (n_classes × count_of_class_k)`. This means a minority class with 10% of data gets 2.5× the weight of a class with 25%. The model therefore optimises equally for all classes — directly aligned with Macro F1."
-
-### Q: "Why did you log-transform if_1 and if_2?"
-
-**A:** "Linear models assume a roughly linear relationship between features and the log-odds of the target. With if_1 ranging from 0 to 1,860 and most values clustered near 0, the original scale creates a highly skewed distribution. The log transform (`log1p` to handle zeros) compresses the range to [0, ~7.5], making the distribution more symmetric and the linear relationship more appropriate. This is a well-known technique in statistics called 'variance-stabilising transformation' — it makes the variance approximately constant across the range of the feature."
-
-### Q: "What's the difference between GridSearchCV and RandomizedSearchCV?"
-
-**A:** "GridSearchCV exhaustively evaluates ALL parameter combinations. If we have 5 values for C, 2 for solver, and 2 for class_weight — that's 5×2×2=20 combinations, each evaluated with 3-fold CV = 60 model fits. Manageable.
-
-For SGD, we have continuous parameters like alpha (any value from 1e-6 to 0.1), l1_ratio (0 to 1), plus discrete choices for loss, penalty, class_weight. The full grid would be enormous. RandomizedSearchCV instead samples N random combinations from the parameter distributions. With N=40, we explore the space efficiently without being exhaustive. Research shows that random search is often better than grid search for the same compute budget, because it doesn't waste time on unimportant parameter axes."

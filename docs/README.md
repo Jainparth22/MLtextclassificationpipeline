@@ -1,6 +1,6 @@
 # 📚 Documentation (`docs/`)
 
-This folder contains **deep technical documentation** for every milestone. Unlike the notebooks (which show *what* was done), these documents explain *why* every decision was made — the mathematical reasoning, the alternatives considered, and the examiner-ready justifications.
+This folder contains **deep technical documentation** for every milestone. Unlike the notebooks (which show *what* was done), these documents explain *why* every decision was made — the mathematical reasoning and the alternatives considered.
 
 This level of documentation is rare in student ML projects. It reflects a commitment to understanding algorithms at their foundations, not just calling `.fit()`.
 
@@ -21,7 +21,6 @@ Cell-by-cell breakdown of the EDA and baseline notebook (627 lines).
 - Why `sublinear_tf=True` (logarithmic term frequency — diminishing returns)
 - Why median imputation not mean (robust to vote outliers)
 - Every TF-IDF hyperparameter with mathematical justification
-- 7 viva Q&A with model answers
 
 ---
 
@@ -37,7 +36,6 @@ Cell-by-cell breakdown of the linear models comparison (386 lines).
 - Why SMOTE must be applied AFTER train-val split (data leakage prevention)
 - GridSearchCV vs RandomizedSearchCV — when each is appropriate
 - The golden rule: any transformation that "learns" must ONLY see training data
-- 6 detailed viva Q&A
 
 ---
 
@@ -54,7 +52,6 @@ Cell-by-cell breakdown of the NB + KNN + SVM notebook (510 lines).
 - LinearSVC vs SVC(kernel='linear') — liblinear vs libsvm complexity
 - CalibratedClassifierCV: Platt scaling (sigmoid) vs isotonic regression
 - Why SVD hurts LinearSVC — variance ≠ discrimination (rare words have low variance but high signal)
-- 10 detailed viva Q&A
 
 ---
 
