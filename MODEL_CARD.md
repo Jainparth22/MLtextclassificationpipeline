@@ -13,12 +13,15 @@ Competition dataset: 197,999 labelled comments (57.7% / 8.0% / 31.5% / 2.7%). In
 (votes, emoticons, timestamps, identity-mention flags). Annotation process and annotator demographics are not documented.
 
 ## Performance
-Fill from `results/metrics/SUMMARY.md` (leak-free): hold-out Macro-F1 with 95% CI, per-class precision/recall/F1,
-5-fold CV mean +/- std. Kaggle public leaderboard: 0.826 (original notebooks, TF-IDF fit before split).
-Class 3 (severe) is the weakest class; see `error_analysis_label3.csv`.
+Kaggle public leaderboard, stack: 0.826 (original notebooks, TF-IDF fitted before the split).
+
+Leak-free hold-out, **single linear model, not the stack**: macro-F1 0.8225 (95% CI 0.816 to 0.829),
+accuracy 0.912. Severely toxic is the weakest class (F1 0.669).
+The stack has not been re-evaluated this way. See `results/metrics/SUMMARY.md`.
 
 ## Fairness considerations
-* False-positive rate on neutral comments is reported per identity group in `fairness_audit.csv`.
+* **Large false-positive gap (linear model):** 6.1% of neutral comments are flagged overall, but 37.2% with the race flag "black",
+  30.8% "white" and 29.7% with the religion flag "muslim". Table: `results/metrics/linear_fairness.csv`. Cause not tested.
 * Identity flags are provided in the data and also used as a model input (`has_detection`), which can encode
   topic/identity correlations with toxicity labels. Subgroups are small; gaps are indicative, not conclusive.
 * Models trained on toxicity labels commonly over-flag benign comments that mention identity terms or use dialects

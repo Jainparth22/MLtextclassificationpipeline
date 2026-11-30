@@ -1,0 +1,40 @@
+{
+  "model": "LinearSVC C=0.1, custom class weights, dual=False",
+  "measured": "2026-11-29",
+  "split": "stratified 80/20, seed 42, features fitted on the training rows only",
+  "versions": "Python 3.10, scikit-learn 1.3.0, numpy 1.24.3, pandas 2.0.3, scipy 1.11.1",
+  "macro_f1_ci95": [
+    0.8156293964094067,
+    0.8291452831966424
+  ],
+  "macro_f1": 0.8225428555812591,
+  "accuracy": 0.9118181818181819,
+  "majority_class_macro_f1": 0.18286510555146235,
+  "per_class": {
+    "neutral": {
+      "precision": 0.9756108659052646,
+      "recall": 0.9389944819129369,
+      "f1": 0.9569525339760326,
+      "support": 22834
+    },
+    "mildly_problematic": {
+      "precision": 0.7659639474488237,
+      "recall": 0.7873743718592965,
+      "f1": 0.7765216044602757,
+      "support": 3184
+    },
+    "moderately_toxic": {
+      "precision": 0.8624047097894181,
+      "recall": 0.9149583600256246,
+      "f1": 0.8879045731825775,
+      "support": 12488
+    },
+    "severely_toxic": {
+      "precision": 0.6666666666666666,
+      "recall": 0.6709323583180987,
+      "f1": 0.6687927107061503,
+      "support": 1094
+    }
+  },
+  "neutral_flagged_overall": 0.06100551808706315
+}

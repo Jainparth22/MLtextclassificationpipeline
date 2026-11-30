@@ -1,7 +1,7 @@
 # Decision Log
 
 Format: decision -> alternatives -> evidence -> outcome / caveat. Numbers are Kaggle-leaderboard or single-split
-unless marked "CV" (see `results/metrics/SUMMARY.md` for leak-free CV figures).
+unless marked "CV" (leak-free CV has not been run; `results/metrics/SUMMARY.md` has what was measured).
 
 | # | Decision | Alternatives considered | Evidence | Outcome / caveat |
 |---|---|---|---|---|
